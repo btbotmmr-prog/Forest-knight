@@ -1,0 +1,29 @@
+name: APK
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - env:
+          KS_PASS: forestknight
+        run: |
+          if [ -f ForestKnight.zip ]; then unzip -o ForestKnight.zip; fi
+          if [ -d ForestKnight ]; then PROJECT_DIR="ForestKnight"; else PROJECT_DIR="."; fi
+          keytool -genkeypair -keystore "$PROJECT_DIR/release.jks" -alias fk -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=barkachDEV"
+          gradle -p "$PROJECT_DIR" assembleRelease
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForestKnight
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
