@@ -1,4 +1,4 @@
-name: APK
+: APK
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -15,4 +15,4 @@ jobs:
           keytool -genkeypair -keystore release.jks -alias fk -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname CN=barkachDEV
           gradle assembleRelease
       - uses: actions/upload-artifact@v4
-        with: {name: ForestKnight, path: app/build/outputs/apk/release/*.apk}
+        with: }
